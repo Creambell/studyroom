@@ -27,7 +27,7 @@
         <div class="existing-images" th:if="${editing && !post.images.isEmpty()}">
             <label class="existing-image" th:each="image : ${post.images}">
                 <img th:src="@{/media/{filename}(filename=${image})}" alt="기존 첨부 사진">
-                <span><input type="checkbox" name="removeImages" th:value="${image}" data-remove-image> 이 사진 삭제</span>
+                <span><input type="checkbox" name="removeImages" th:value="${image}" th:checked="${#lists.contains(form.removeImages, image)}" data-remove-image> 이 사진 삭제</span>
             </label>
         </div>
         <label class="upload-zone" for="images">

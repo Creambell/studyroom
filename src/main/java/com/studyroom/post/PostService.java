@@ -32,8 +32,11 @@ public class PostService {
                     builder.like(builder.lower(root.get("content")), "%" + escaped + "%", '\\'));
             return category == null ? text : builder.and(text, builder.equal(root.get("category"), category));
         };
+        long total = repository.count(filter);
+        long lastPage = Math.max(0, (total - 1) / 9);
+        int safePage = (int) Math.min(Math.max(0, page), lastPage);
         return repository.findAll(filter,
-                PageRequest.of(Math.max(0, page), 9, Sort.by(Sort.Direction.DESC, "createdAt", "id")))
+                PageRequest.of(safePage, 9, Sort.by(Sort.Direction.DESC, "createdAt", "id")))
                 .map(PostView::from);
     }
 

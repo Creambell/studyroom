@@ -127,6 +127,47 @@ class CommunityTest {
     }
 
     @Test
+    void extremePageRequestsKeepSearchAndCategory() throws Exception {
+        String keyword = "검색 & 100%";
+        var posts = java.util.stream.IntStream.range(0, 10)
+                .mapToObj(index -> new Post(keyword + " " + index, "작성자", "내용",
+                        Category.STUDY, "unused-test-hash")).toList();
+        repository.saveAll(posts);
+        String encoded = java.net.URLEncoder.encode(keyword, java.nio.charset.StandardCharsets.UTF_8);
+        mvc.perform(get("/").param("page", Integer.toString(Integer.MAX_VALUE))
+                .param("q", keyword).param("category", "STUDY"))
+                .andExpect(redirectedUrl("/?page=1&q=" + encoded + "&category=STUDY"));
+        mvc.perform(get("/").param("page", "-1"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("posts", org.hamcrest.Matchers.hasProperty("number", org.hamcrest.Matchers.is(0))));
+        mvc.perform(get("/").param("page", Integer.toString(Integer.MAX_VALUE)).param("category", "FREE"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("posts", org.hamcrest.Matchers.hasProperty("number", org.hamcrest.Matchers.is(0))));
+        mvc.perform(get("/").param("page", "1").param("q", keyword).param("category", "STUDY"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("posts", org.hamcrest.Matchers.hasProperty("number", org.hamcrest.Matchers.is(1))));
+    }
+
+    @Test
+    void keepImageRemovalSelectionWhenPasswordIsWrong() throws Exception {
+        long id = create("사진을 지울 글");
+        var before = service.detail(id);
+        String filename = before.images().get(0);
+        String html = mvc.perform(post("/posts/" + id + "/edit")
+                .param("title", "다시 입력한 제목").param("author", "스터디원").param("content", "내용")
+                .param("category", "STUDY").param("password", "wrong1234")
+                .param("version", before.version().toString()).param("removeImages", filename))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        String checkedImage = "(?s)<input(?=[^>]*name=\"removeImages\")"
+                + "(?=[^>]*value=\"" + java.util.regex.Pattern.quote(filename) + "\")"
+                + "(?=[^>]*checked=\"checked\")[^>]*>";
+        assertThat(java.util.regex.Pattern.compile(checkedImage).matcher(html).find()).isTrue();
+        assertThat(service.detail(id).images()).containsExactly(filename);
+        assertThat(ROOT.resolve(filename)).exists();
+        assertThat(html).doesNotContain("value=\"wrong1234\"");
+    }
+
+    @Test
     void validationAndPhotoLimitAreEnforced() throws Exception {
         mvc.perform(post("/posts").param("title", "").param("content", "내용")
                 .param("author", "작성자").param("password", "pass1234").param("category", "FREE"))
