@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title + ' · 스터디룸'}">스터디룸</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+<header class="site-header" th:fragment="header">
+    <div class="header-inner">
+        <a class="brand" th:href="@{/}" aria-label="스터디룸 홈"><span class="brand-icon">s.</span>스터디룸<span class="brand-en">studyroom</span></a>
+        <nav aria-label="주 메뉴"><a class="nav-link" th:href="@{/}">커뮤니티</a><a class="button button-small" th:href="@{/posts/new}"><span aria-hidden="true">＋</span> 글 쓰기</a></nav>
+    </div>
+</header>
+<div th:fragment="alerts">
+    <div th:if="${notice}" class="alert alert-success" role="status" th:text="${notice}"></div>
+    <div th:if="${problem}" class="alert alert-error" role="alert" th:text="${problem}"></div>
+</div>
+<footer class="site-footer" th:fragment="footer">
+    <div><a class="footer-brand" th:href="@{/}">스터디룸</a><span>오늘 배운 것, 함께 나누어요.</span></div>
+    <span>내 컴퓨터에 저장되는 작은 커뮤니티</span>
+</footer>
+</body>
+</html>
+

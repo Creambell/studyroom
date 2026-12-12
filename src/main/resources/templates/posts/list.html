@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('커뮤니티')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="container">
+    <section class="hero">
+        <div><span class="eyebrow"><span class="live-dot"></span>작은 배움이 모이는 곳</span>
+            <h1>혼자 공부해도,<br>이야기는 <em>함께.</em></h1>
+            <p>스터디 메이트를 찾고, 오늘의 배움을 나누어요.</p>
+        </div>
+        <div class="hero-note" aria-hidden="true"><div class="note-top"><span></span><span></span><span></span></div><strong>Hello, study!</strong><div class="note-line"></div><div class="note-line short"></div><span class="note-sticker">한 걸음씩, 같이 ↗</span></div>
+    </section>
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+    <div class="community-layout">
+        <section class="feed" aria-labelledby="feed-heading">
+            <div class="section-heading"><h2 id="feed-heading">우리들의 이야기 <span th:text="${posts.totalElements}">0</span></h2>
+                <span class="muted">최신순</span></div>
+            <form class="search" method="get" th:action="@{/}" role="search">
+                <input th:if="${selectedCategory != null}" type="hidden" name="category" th:value="${selectedCategory}">
+                <span class="search-icon" aria-hidden="true">⌕</span>
+                <label class="sr-only" for="search">제목 또는 내용 검색</label>
+                <input id="search" name="q" maxlength="100" placeholder="궁금한 이야기, 찾아볼까요?" th:value="${q}">
+                <button type="submit">검색</button>
+            </form>
+            <nav class="tabs" aria-label="게시판 선택">
+                <a th:href="@{/(q=${q})}" th:classappend="${selectedCategory == null} ? 'active'">전체</a>
+                <a th:each="category : ${categories}" th:href="@{/(category=${category}, q=${q})}"
+                   th:classappend="${selectedCategory == category} ? 'active'" th:text="${category.label}"></a>
+            </nav>
+            <div class="empty-state" th:if="${posts.empty}">
+                <span class="empty-symbol" aria-hidden="true">✳</span>
+                <h3 th:text="${q.isEmpty()} ? '첫 이야기를 기다리고 있어요' : '찾는 이야기가 아직 없어요'"></h3>
+                <p th:text="${q.isEmpty()} ? '오늘 배운 것부터 가볍게 남겨 보세요.' : '다른 검색어나 게시판으로 다시 찾아보세요.'"></p>
+                <a class="button" th:href="@{/posts/new(category=${selectedCategory != null ? selectedCategory : 'FREE'})}">이야기 남기기 <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="post-grid" th:unless="${posts.empty}">
+                <article class="post-card" th:each="post : ${posts}">
+                    <a th:href="@{/posts/{id}(id=${post.id})}" class="card-link">
+                        <div class="card-image" th:if="${!post.images.isEmpty()}">
+                            <img th:src="@{/media/{filename}(filename=${post.images[0]})}" alt="게시글 첨부 사진" loading="lazy">
+                            <span th:if="${post.images.size() > 1}" class="image-count" th:text="${'사진 ' + post.images.size()}"></span>
+                        </div>
+                        <div class="card-body">
+                            <span class="tag" th:classappend="${post.category.name().toLowerCase()}" th:text="${post.category.label}"></span>
+                            <h3 th:text="${post.title}"></h3>
+                            <p class="excerpt" th:text="${post.excerpt}"></p>
+                            <div class="card-meta"><span class="avatar" th:text="${#strings.substring(post.author, 0, 1)}"></span><span th:text="${post.author}"></span>
+                                <time th:datetime="${post.createdAt}" th:text="${#temporals.format(post.createdAt, 'MM.dd')}"></time></div>
+                        </div>
+                    </a>
+                </article>
+            </div>
+            <nav class="pagination" th:if="${posts.totalPages > 1}" aria-label="페이지 이동">
+                <a class="page-arrow" th:if="${posts.hasPrevious()}" th:href="@{/(page=${posts.number - 1}, category=${selectedCategory}, q=${q})}">← 이전</a>
+                <span th:text="${(posts.number + 1) + ' / ' + posts.totalPages}"></span>
+                <a class="page-arrow" th:if="${posts.hasNext()}" th:href="@{/(page=${posts.number + 1}, category=${selectedCategory}, q=${q})}">다음 →</a>
+            </nav>
+        </section>
+        <aside class="sidebar">
+            <section class="welcome-card">
+                <span class="small-mark" aria-hidden="true">✳</span><h2>반가워요,<br>새로운 스터디 메이트!</h2>
+                <p>작은 질문도, 소소한 성취도<br>편하게 나눌 수 있는 공간이에요.</p>
+                <a th:href="@{/posts/new(category='STUDY')}">스터디 모집하기 <span aria-hidden="true">↗</span></a>
+            </section>
+            <section class="guide-card"><span class="eyebrow">함께 쓰는 공간</span><h3>이렇게 이용해요</h3>
+                <ul><li>닉네임으로 가볍게 글을 써요.</li><li>사진은 JPG·PNG, 최대 4장이에요.</li><li>수정과 삭제에는 글 비밀번호가 필요해요.</li></ul>
+            </section>
+            <p class="sidebar-note">서로를 존중하는 한마디가<br>더 좋은 배움을 만들어요.</p>
+        </aside>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body></html>
+

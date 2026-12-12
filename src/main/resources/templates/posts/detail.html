@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${post.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="container narrow">
+    <a class="back-link" th:href="@{/(category=${post.category})}">← 이야기 목록</a>
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+    <article class="detail-card">
+        <span class="tag" th:classappend="${post.category.name().toLowerCase()}" th:text="${post.category.label}"></span>
+        <h1 th:text="${post.title}"></h1>
+        <div class="detail-meta"><span class="avatar" th:text="${#strings.substring(post.author, 0, 1)}"></span><strong th:text="${post.author}"></strong>
+            <time th:text="${#temporals.format(post.createdAt, 'yyyy.MM.dd HH:mm')}"></time>
+            <span th:if="${post.updatedAt.isAfter(post.createdAt)}">수정됨</span></div>
+        <div class="post-content" th:text="${post.content}"></div>
+        <div class="detail-gallery" th:if="${!post.images.isEmpty()}">
+            <a th:each="image : ${post.images}" th:href="@{/media/{filename}(filename=${image})}" target="_blank" rel="noopener">
+                <img th:src="@{/media/{filename}(filename=${image})}" alt="첨부 사진 · 누르면 원본을 볼 수 있어요" loading="lazy">
+            </a>
+        </div>
+        <div class="detail-actions"><a class="button button-ghost" th:href="@{/posts/{id}/edit(id=${post.id})}">글 수정</a>
+            <button class="text-button danger" type="button" data-open-delete>글 삭제</button></div>
+    </article>
+    <a class="bottom-back" th:href="@{/(category=${post.category})}">목록으로 돌아가기 →</a>
+    <dialog id="delete-dialog" aria-labelledby="delete-title">
+        <form th:action="@{/posts/{id}/delete(id=${post.id})}" method="post">
+            <span class="eyebrow">글 삭제</span><h2 id="delete-title">이 이야기를 삭제할까요?</h2><p>첨부 사진도 함께 삭제돼요. 이 작업은 되돌릴 수 없어요.</p>
+            <input type="hidden" name="version" th:value="${post.version}">
+            <label class="field-label" for="delete-password">글 비밀번호</label>
+            <input class="text-input" id="delete-password" name="password" type="password" minlength="4" maxlength="60" autocomplete="off" required>
+            <div class="form-actions"><button type="button" class="button button-ghost" data-close-delete>취소</button><button class="button button-danger" type="submit">삭제하기</button></div>
+        </form>
+    </dialog>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body></html>
+

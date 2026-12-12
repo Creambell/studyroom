@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${editing ? '글 수정' : '새 이야기'})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="container narrow">
+    <a class="back-link" th:href="${editing} ? @{/posts/{id}(id=${post.id})} : @{/}">← 돌아가기</a>
+    <div class="page-heading"><span class="eyebrow">COMMUNITY</span>
+        <h1 th:text="${editing ? '이야기 다듬기' : '어떤 이야기를 나눌까요?'}"></h1>
+        <p>궁금한 것, 함께하고 싶은 것, 오늘 배운 것을 남겨 주세요.</p></div>
+    <form class="editor-card" method="post" enctype="multipart/form-data"
+          th:action="${editing} ? @{/posts/{id}/edit(id=${post.id})} : @{/posts}"
+          th:object="${form}" data-post-form>
+        <div class="alert alert-error" role="alert" th:if="${#fields.hasAnyErrors()}">
+            <p th:each="error : ${#fields.allErrors()}" th:text="${error}"></p>
+            <p>사진을 새로 추가했다면 다시 선택해 주세요.</p>
+        </div>
+        <input th:if="${editing}" type="hidden" th:field="*{version}">
+        <fieldset class="category-picker"><legend>게시판</legend>
+            <label th:each="category : ${categories}"><input type="radio" th:field="*{category}" th:value="${category}"><span th:text="${category.label}"></span></label>
+        </fieldset>
+        <label class="field-label" for="title">제목 <span>필수</span></label>
+        <input class="text-input title-input" id="title" th:field="*{title}" maxlength="80" placeholder="이야기를 한 줄로 소개해 주세요" required>
+        <label class="field-label" for="content">내용 <span>필수</span></label>
+        <textarea id="content" th:field="*{content}" maxlength="5000" rows="10" placeholder="스터디 일정, 궁금한 점, 나누고 싶은 이야기를 자유롭게 적어 주세요." required></textarea>
+        <div class="field-heading"><label class="field-label" for="images">사진 첨부</label><span class="muted">최대 4장 · 한 장당 5MB · JPG, PNG</span></div>
+        <div class="existing-images" th:if="${editing && !post.images.isEmpty()}">
+            <label class="existing-image" th:each="image : ${post.images}">
+                <img th:src="@{/media/{filename}(filename=${image})}" alt="기존 첨부 사진">
+                <span><input type="checkbox" name="removeImages" th:value="${image}" data-remove-image> 이 사진 삭제</span>
+            </label>
+        </div>
+        <label class="upload-zone" for="images">
+            <span class="upload-plus" aria-hidden="true">＋</span><strong>사진을 선택해 주세요</strong><span>여러 장을 한 번에 선택할 수 있어요</span>
+            <input id="images" name="images" type="file" accept="image/jpeg,image/png" multiple data-image-input>
+        </label>
+        <p class="upload-feedback" data-upload-feedback role="status"></p>
+        <div class="image-previews" data-previews></div>
+        <div class="form-row">
+            <div><label class="field-label" for="author">닉네임 <span>필수</span></label>
+                <input class="text-input" id="author" th:field="*{author}" maxlength="20" placeholder="어떻게 불러 드릴까요?" th:readonly="${editing}" required></div>
+            <div><label class="field-label" for="password" th:text="${editing ? '글 비밀번호' : '수정·삭제 비밀번호'}"></label>
+                <input class="text-input" id="password" name="password" type="password" minlength="4" maxlength="60" autocomplete="off" placeholder="4자 이상 입력해 주세요" required></div>
+        </div>
+        <p class="field-help" th:text="${editing ? '처음 작성할 때 정한 비밀번호를 입력해 주세요.' : '비밀번호를 기억해 주세요. 글을 수정하거나 삭제할 때 필요해요.'}"></p>
+        <div class="form-actions"><a class="button button-ghost" th:href="${editing} ? @{/posts/{id}(id=${post.id})} : @{/}">취소</a>
+            <button class="button" type="submit" th:text="${editing ? '수정 완료' : '이야기 등록하기'}"></button></div>
+    </form>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body></html>
+
