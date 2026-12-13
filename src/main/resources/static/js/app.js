@@ -11,6 +11,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const previews = document.querySelector('[data-previews]');
         const feedback = document.querySelector('[data-upload-feedback]');
         let objectUrls = [];
+        function validatePhotoCount() {
+            const remaining = document.querySelectorAll('[data-remove-image]:not(:checked)').length;
+            const message = input.files.length + remaining > 4
+                ? '기존 사진을 포함해 최대 4장까지 올릴 수 있어요.' : '';
+            input.setCustomValidity(message);
+            feedback.textContent = message;
+        }
         function refresh() {
             objectUrls.forEach(url => URL.revokeObjectURL(url));
             objectUrls = [];
@@ -32,6 +39,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         .forEach(selected => transfer.items.add(selected));
                     input.files = transfer.files;
                     refresh();
+                    validatePhotoCount();
                 });
                 item.append(image, remove);
                 previews.append(item);
@@ -39,19 +47,21 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         input.addEventListener('change', () => {
             feedback.textContent = '';
-            const remaining = document.querySelectorAll('[data-remove-image]:not(:checked)').length;
+            input.setCustomValidity('');
             const files = Array.from(input.files);
-            if (files.length + remaining > 4) {
-                feedback.textContent = '기존 사진을 포함해 최대 4장까지 올릴 수 있어요.';
-                input.value = '';
-            } else if (files.some(file => file.size > 5 * 1024 * 1024)) {
+            if (files.some(file => file.size > 5 * 1024 * 1024)) {
                 feedback.textContent = '사진 한 장의 크기는 5MB 이하여야 해요.';
                 input.value = '';
             } else if (files.some(file => !['image/jpeg', 'image/png'].includes(file.type))) {
                 feedback.textContent = 'JPG 또는 PNG 사진을 선택해 주세요.';
                 input.value = '';
+            } else {
+                validatePhotoCount();
             }
             refresh();
+        });
+        document.querySelectorAll('[data-remove-image]').forEach(checkbox => {
+            checkbox.addEventListener('change', validatePhotoCount);
         });
     }
     document.querySelectorAll('form[data-post-form], #delete-dialog form').forEach(form => {
