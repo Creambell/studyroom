@@ -65,9 +65,16 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
     document.querySelectorAll('form[data-post-form], #delete-dialog form').forEach(form => {
+        const button = form.querySelector('button[type="submit"]');
+        const label = button?.textContent;
+        window.addEventListener('pageshow', event => {
+            if (event.persisted && button) {
+                button.disabled = false;
+                button.textContent = label;
+            }
+        });
         form.addEventListener('submit', () => {
             if (!form.checkValidity()) { return; }
-            const button = form.querySelector('button[type="submit"]');
             if (button) {
                 button.disabled = true;
                 button.textContent = '저장 중…';
