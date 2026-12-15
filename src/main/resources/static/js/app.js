@@ -1,4 +1,11 @@
 document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('input[type="password"][name="password"]').forEach(input => {
+        input.addEventListener('input', () => {
+            const tooLong = new TextEncoder().encode(input.value).length > 72;
+            input.setCustomValidity(tooLong
+                ? '비밀번호는 UTF-8 기준 72바이트 이하로 입력해 주세요.' : '');
+        });
+    });
     const dialog = document.getElementById('delete-dialog');
     document.querySelector('[data-open-delete]')?.addEventListener('click', () => {
         dialog.showModal();
