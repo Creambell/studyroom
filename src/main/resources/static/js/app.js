@@ -12,6 +12,11 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('delete-password').focus();
     });
     document.querySelector('[data-close-delete]')?.addEventListener('click', () => dialog.close());
+    dialog?.addEventListener('close', () => {
+        const password = document.getElementById('delete-password');
+        password.value = '';
+        password.dispatchEvent(new Event('input', { bubbles: true }));
+    });
 
     const input = document.querySelector('[data-image-input]');
     if (input) {
