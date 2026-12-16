@@ -13,7 +13,8 @@ public record PostView(Long id, Long version, String title, String author, Strin
     }
     public String getExcerpt() {
         String text = content.replaceAll("\\s+", " ").trim();
-        return text.length() > 110 ? text.substring(0, 110) + "…" : text;
+        return text.codePointCount(0, text.length()) > 110
+                ? text.substring(0, text.offsetByCodePoints(0, 110)) + "…" : text;
     }
 }
 
