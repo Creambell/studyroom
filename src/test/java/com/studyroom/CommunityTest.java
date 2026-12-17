@@ -76,6 +76,17 @@ class CommunityTest {
     }
 
     @Test
+    void nicknameAvatarKeepsCompoundEmojiOnListAndDetail() throws Exception {
+        var post = repository.save(new Post("스터디 글", "👩‍💻스터디원", "내용",
+                Category.STUDY, "unused-test-hash"));
+        String avatar = "aria-hidden=\"true\">👩‍💻</span>";
+        for (String path : java.util.List.of("/", "/posts/" + post.getId())) {
+            mvc.perform(get(path)).andExpect(status().isOk())
+                    .andExpect(content().string(org.hamcrest.Matchers.containsString(avatar)));
+        }
+    }
+
+    @Test
     void wrongPasswordAndStaleVersionDoNotChangePost() throws Exception {
         long id = create("수정 전");
         var before = service.detail(id);

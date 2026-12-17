@@ -9,7 +9,7 @@
     <article class="detail-card">
         <span class="tag" th:classappend="${post.category.name().toLowerCase()}" th:text="${post.category.label}"></span>
         <h1 th:text="${post.title}"></h1>
-        <div class="detail-meta"><span class="avatar" th:text="${#strings.substring(post.author, 0, 1)}"></span><strong th:text="${post.author}"></strong>
+        <div class="detail-meta"><span class="avatar" aria-hidden="true" th:text="${post.avatar}"></span><strong th:text="${post.author}"></strong>
             <time th:text="${#temporals.format(post.createdAt, 'yyyy.MM.dd HH:mm')}"></time>
             <span th:if="${post.updatedAt.isAfter(post.createdAt)}">수정됨</span></div>
         <div class="post-content" th:text="${post.content}"></div>

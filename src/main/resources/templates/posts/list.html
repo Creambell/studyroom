@@ -45,7 +45,7 @@
                             <span class="tag" th:classappend="${post.category.name().toLowerCase()}" th:text="${post.category.label}"></span>
                             <h3 th:text="${post.title}"></h3>
                             <p class="excerpt" th:text="${post.excerpt}"></p>
-                            <div class="card-meta"><span class="avatar" th:text="${#strings.substring(post.author, 0, 1)}"></span><span th:text="${post.author}"></span>
+                            <div class="card-meta"><span class="avatar" aria-hidden="true" th:text="${post.avatar}"></span><span th:text="${post.author}"></span>
                                 <time th:datetime="${post.createdAt}" th:text="${#temporals.format(post.createdAt, 'MM.dd')}"></time></div>
                         </div>
                     </a>
