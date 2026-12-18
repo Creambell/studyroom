@@ -24,9 +24,11 @@
                 <button type="submit">검색</button>
             </form>
             <nav class="tabs" aria-label="게시판 선택">
-                <a th:href="@{/(q=${q})}" th:classappend="${selectedCategory == null} ? 'active'">전체</a>
+                <a th:href="@{/(q=${q})}" th:classappend="${selectedCategory == null} ? 'active'"
+                   th:attr="aria-current=${selectedCategory == null} ? 'page' : null">전체</a>
                 <a th:each="category : ${categories}" th:href="@{/(category=${category}, q=${q})}"
-                   th:classappend="${selectedCategory == category} ? 'active'" th:text="${category.label}"></a>
+                   th:classappend="${selectedCategory == category} ? 'active'"
+                   th:attr="aria-current=${selectedCategory == category} ? 'page' : null" th:text="${category.label}"></a>
             </nav>
             <div class="empty-state" th:if="${posts.empty}">
                 <span class="empty-symbol" aria-hidden="true">✳</span>
