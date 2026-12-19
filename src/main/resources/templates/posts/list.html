@@ -34,7 +34,8 @@
                 <span class="empty-symbol" aria-hidden="true">✳</span>
                 <h3 th:text="${q.isEmpty()} ? '첫 이야기를 기다리고 있어요' : '찾는 이야기가 아직 없어요'"></h3>
                 <p th:text="${q.isEmpty()} ? '오늘 배운 것부터 가볍게 남겨 보세요.' : '다른 검색어나 게시판으로 다시 찾아보세요.'"></p>
-                <a class="button" th:href="@{/posts/new(category=${selectedCategory != null ? selectedCategory : 'FREE'})}">이야기 남기기 <span aria-hidden="true">↗</span></a>
+                <a class="button" th:unless="${q.isEmpty()}" th:href="@{/(category=${selectedCategory})}">검색어 지우기</a>
+                <a class="button" th:if="${q.isEmpty()}" th:href="@{/posts/new(category=${selectedCategory != null ? selectedCategory : 'FREE'})}">이야기 남기기 <span aria-hidden="true">↗</span></a>
             </div>
             <div class="post-grid" th:unless="${posts.empty}">
                 <article class="post-card" th:each="post : ${posts}">
