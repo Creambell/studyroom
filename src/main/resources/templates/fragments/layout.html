@@ -11,7 +11,10 @@
 <header class="site-header" th:fragment="header">
     <div class="header-inner">
         <a class="brand" th:href="@{/}" aria-label="스터디룸 홈"><span class="brand-icon">s.</span>스터디룸<span class="brand-en">studyroom</span></a>
-        <nav aria-label="주 메뉴"><a class="nav-link" th:href="@{/}">커뮤니티</a><a class="button button-small" th:href="@{/posts/new}"><span aria-hidden="true">＋</span> 글 쓰기</a></nav>
+        <nav aria-label="주 메뉴">
+            <a class="nav-link" th:href="@{/}">커뮤니티</a>
+            <a class="button button-small" th:href="${selectedCategory != null} ? @{/posts/new(category=${selectedCategory})} : @{/posts/new}"><span aria-hidden="true">＋</span> 글 쓰기</a>
+        </nav>
     </div>
 </header>
 <div th:fragment="alerts">
