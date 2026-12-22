@@ -21,8 +21,15 @@ public record PostView(Long id, Long version, String title, String author, Strin
     }
     public String getExcerpt() {
         String text = content.replaceAll("\\s+", " ").trim();
-        return text.codePointCount(0, text.length()) > 110
-                ? text.substring(0, text.offsetByCodePoints(0, 110)) + "…" : text;
+        var characters = GRAPHEME.matcher(text);
+        int end = 0;
+        for (int count = 0; count < 110; count++) {
+            if (!characters.find()) {
+                return text;
+            }
+            end = characters.end();
+        }
+        return end < text.length() ? text.substring(0, end) + "…" : text;
     }
 }
 

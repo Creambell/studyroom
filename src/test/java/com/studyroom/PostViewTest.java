@@ -16,6 +16,15 @@ class PostViewTest {
     }
 
     @Test
+    void keepsCompoundEmojiAndCombiningMarksIntact() {
+        for (String character : java.util.List.of("👩‍💻", "🇰🇷", "e\u0301")) {
+            String prefix = "가".repeat(109) + character;
+            assertThat(excerpt(prefix)).isEqualTo(prefix);
+            assertThat(excerpt(prefix + "다음")).isEqualTo(prefix + "…");
+        }
+    }
+
+    @Test
     void countsEmojiAsSingleCharactersAndKeepsShortTextUnchanged() {
         assertThat(excerpt("😀".repeat(110))).isEqualTo("😀".repeat(110));
         assertThat(excerpt("😀".repeat(111))).isEqualTo("😀".repeat(110) + "…");
