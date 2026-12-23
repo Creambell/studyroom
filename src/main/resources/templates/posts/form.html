@@ -4,7 +4,7 @@
 <body>
 <header th:replace="~{fragments/layout :: header}"></header>
 <main class="container narrow">
-    <a class="back-link" th:href="${editing} ? @{/posts/{id}(id=${post.id})} : @{/}">← 돌아가기</a>
+    <a class="back-link" th:href="${editing} ? @{/posts/{id}(id=${post.id})} : @{/(category=${form.category})}">← 돌아가기</a>
     <div class="page-heading"><span class="eyebrow">COMMUNITY</span>
         <h1 th:text="${editing ? '이야기 다듬기' : '어떤 이야기를 나눌까요?'}"></h1>
         <p>궁금한 것, 함께하고 싶은 것, 오늘 배운 것을 남겨 주세요.</p></div>
@@ -43,7 +43,7 @@
                 <input class="text-input" id="password" name="password" type="password" minlength="4" maxlength="60" autocomplete="off" placeholder="4자 이상 입력해 주세요" required></div>
         </div>
         <p class="field-help" th:text="${editing ? '처음 작성할 때 정한 비밀번호를 입력해 주세요.' : '비밀번호를 기억해 주세요. 글을 수정하거나 삭제할 때 필요해요.'}"></p>
-        <div class="form-actions"><a class="button button-ghost" th:href="${editing} ? @{/posts/{id}(id=${post.id})} : @{/}">취소</a>
+        <div class="form-actions"><a class="button button-ghost" th:href="${editing} ? @{/posts/{id}(id=${post.id})} : @{/(category=${form.category})}">취소</a>
             <button class="button" type="submit" th:text="${editing ? '수정 완료' : '이야기 등록하기'}"></button></div>
     </form>
 </main>
